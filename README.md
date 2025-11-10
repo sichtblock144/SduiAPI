@@ -27,6 +27,46 @@
 -   [x] Process cancellations of lessons
 -   [x] Add to [google calendar](https://calendar.google.com/)
 
+### Docker automation helper
+
+For headless exports inside a container you can use the new `sdui_automation` CLI. It logs in
+with your Sdui credentials, fetches courses and absences, and writes CSV files that can be
+consumed by other tooling.
+
+1.  Create a virtual environment and install the helper requirements:
+
+    ```bash
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements-automation.txt
+    ```
+
+2.  Copy `.env.example` to `.env`, fill in your Sdui username/password (and optionally a
+    school identifier), then export the variables:
+
+    ```bash
+    cp .env.example .env
+    export $(grep -v '^#' .env | xargs)
+    ```
+
+3.  Run the automation CLI:
+
+    ```bash
+    python -m sdui_automation --output ./exports --dump
+    ```
+
+The command writes `courses.csv` and the absence reports to the chosen output folder. This is
+the entry point you can reuse inside Docker – mount a host directory at `/output`, pass the
+credentials via environment variables, and set the container command to `python -m
+sdui_automation`.
+
+To build and run the included Docker image locally:
+
+```bash
+docker build -t sdui-automation .
+docker run --rm --env-file .env -v $(pwd)/exports:/output sdui-automation
+```
+
 ### Requirements
 
 -   Python 3.\*
